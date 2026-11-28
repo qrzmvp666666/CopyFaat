@@ -1121,5 +1121,23 @@
 		"anonymousActionDescription": "",
 		"login": "Sign in",
 		"signup": "Create account"
+	},
+	"desktopLogin": {
+		"title": "Sign in to CopyFast Desktop",
+		"description": "Confirm the account you want to use on your desktop.",
+		"codeLabel": "Pairing code",
+		"codeHint": "Check that this code matches the one in your desktop app.",
+		"switchAccount": "Use another account",
+		"approve": "Allow desktop sign-in",
+		"deny": "Cancel authorization",
+		"working": "Please wait…",
+		"error": "Unable to complete this request. It may have expired or been processed. Return to the desktop app and try again.",
+		"approvedTitle": "Authorization confirmed",
+		"approvedDescription": "Return to CopyFast Desktop to finish signing in. If you canceled there, start a new login request.",
+		"deniedTitle": "Authorization canceled",
+		"deniedDescription": "This request will not sign in to your account.",
+		"invalidTitle": "Request unavailable",
+		"invalidDescription": "This login request has expired or has already been processed. Start again from CopyFast Desktop.",
+		"securityHint": "Only confirm requests you started in CopyFast Desktop. Signing in does not upload your local tasks or messages."
 	}
 }

@@ -12,21 +12,9 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import Script from "next/script";
 import type { PropsWithChildren } from "react";
 
 const locales = Object.keys(i18nConfig.locales) as string[];
-const taliviaWebsiteId = process.env.TALIVIA_WEBSITE_ID;
-const taliviaDomain = process.env.TALIVIA_DOMAIN;
-const taliviaCrossDomainDomains = taliviaDomain
-	? Array.from(
-			new Set([
-				taliviaDomain,
-				taliviaDomain.startsWith("www.") ? taliviaDomain.slice(4) : `www.${taliviaDomain}`,
-			]),
-		).join(",")
-	: undefined;
-
 export function generateStaticParams() {
 	return locales.map((locale) => ({ locale }));
 }
@@ -52,15 +40,7 @@ export default async function MarketingLayout({
 		<html lang={locale} suppressHydrationWarning className={cn(config.defaultTheme)}>
 			<body className={cn("min-h-screen bg-background text-foreground antialiased")}>
 				<AdAttributionTracker />
-				{taliviaWebsiteId && taliviaDomain && (
-					<Script
-						src="https://talivia.com/script.js"
-						data-website-id={taliviaWebsiteId}
-						data-domain={taliviaDomain}
-						data-cross-domain-domains={taliviaCrossDomainDomains}
-						strategy="afterInteractive"
-					/>
-				)}
+				<AnalyticsScript />
 				<ConsentProvider
 					initialConsent={consentCookie?.value === "true"}
 					initialConsentResponse={consentCookie !== undefined}
@@ -81,7 +61,6 @@ export default async function MarketingLayout({
 
 								<Footer />
 
-								<AnalyticsScript />
 								<Toaster position="top-right" />
 							</ThemeProvider>
 						</ClientProviders>

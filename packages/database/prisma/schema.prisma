@@ -477,3 +477,20 @@ model SignalSourceBinding {
   @@index([traderId])
   @@map("signal_source_binding")
 }
+
+// Short-lived browser approvals for the Better Auth device authorization flow.
+model DeviceCode {
+  id              String    @id @default(cuid())
+  deviceCode      String    @unique
+  userCode        String    @unique
+  userId          String?
+  expiresAt       DateTime
+  status          String
+  lastPolledAt    DateTime?
+  pollingInterval Int?
+  clientId        String?
+  scope           String?
+
+  @@index([expiresAt])
+  @@map("device_code")
+}

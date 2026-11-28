@@ -142,6 +142,12 @@ export const SignalSourceBindingScalarFieldEnumSchema = z.enum(['id', 'platform'
 
 export type SignalSourceBindingScalarFieldEnum = z.infer<typeof SignalSourceBindingScalarFieldEnumSchema>;
 
+// File: DeviceCodeScalarFieldEnum.schema.ts
+
+export const DeviceCodeScalarFieldEnumSchema = z.enum(['id', 'deviceCode', 'userCode', 'userId', 'expiresAt', 'status', 'lastPolledAt', 'pollingInterval', 'clientId', 'scope'])
+
+export type DeviceCodeScalarFieldEnum = z.infer<typeof DeviceCodeScalarFieldEnumSchema>;
+
 // File: SortOrder.schema.ts
 
 export const SortOrderSchema = z.enum(['asc', 'desc'])
@@ -611,4 +617,22 @@ export const SignalSourceBindingSchema = z.object({
 });
 
 export type SignalSourceBindingType = z.infer<typeof SignalSourceBindingSchema>;
+
+
+// File: DeviceCode.schema.ts
+
+export const DeviceCodeSchema = z.object({
+  id: z.string(),
+  deviceCode: z.string(),
+  userCode: z.string(),
+  userId: z.string().nullish(),
+  expiresAt: z.date(),
+  status: z.string(),
+  lastPolledAt: z.date().nullish(),
+  pollingInterval: z.number().int().nullish(),
+  clientId: z.string().nullish(),
+  scope: z.string().nullish(),
+});
+
+export type DeviceCodeType = z.infer<typeof DeviceCodeSchema>;
 

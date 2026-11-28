@@ -25,27 +25,33 @@ export function PricingSection() {
 	const alternativeHighlights = t.raw("alternativeHighlights") as string[];
 	const planHighlights = t.raw("planHighlights") as string[];
 	return (
-		<CopyFastPricing
-			locale={locale}
-			interval={interval}
-			onIntervalChange={setInterval}
-			price={price}
-			t={t}
-			periods={periods}
-			alternativeHighlights={alternativeHighlights}
-			planHighlights={planHighlights}
-			actions={
-				<LocaleLink className="island-button island-button-primary" href="/contact">
-					{contact("subscribe")}
-					<ArrowUpRightIcon size={15} />
-				</LocaleLink>
-			}
-			footer={
-				<p className="island-pricing-contact">
-					{contact("questions")}{" "}
-					<LocaleLink href="/contact">{contact("contact")} ↗</LocaleLink>
-				</p>
-			}
-		/>
+		<div
+			data-talivia-visible="View Price"
+			data-talivia-visible-threshold="0.1"
+			data-talivia-visible-delay="500"
+		>
+			<CopyFastPricing
+				locale={locale}
+				interval={interval}
+				onIntervalChange={setInterval}
+				price={price}
+				t={t}
+				periods={periods}
+				alternativeHighlights={alternativeHighlights}
+				planHighlights={planHighlights}
+				actions={
+					<LocaleLink className="island-button island-button-primary" href="/contact">
+						{contact("subscribe")}
+						<ArrowUpRightIcon size={15} />
+					</LocaleLink>
+				}
+				footer={
+					<p className="island-pricing-contact">
+						{contact("questions")}{" "}
+						<LocaleLink href="/contact">{contact("contact")} ↗</LocaleLink>
+					</p>
+				}
+			/>
+		</div>
 	);
 }

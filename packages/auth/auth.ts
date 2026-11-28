@@ -3,6 +3,7 @@ import { networkInterfaces } from "node:os";
 import { passkey } from "@better-auth/passkey";
 import {
 	db,
+	deleteExpiredDeviceCodes,
 	getInvitationById,
 	getPurchasesByOrganizationId,
 	getPurchasesByUserId,
@@ -23,6 +24,7 @@ import { parse as parseCookies } from "cookie";
 
 import { config } from "./config";
 import { updateSeatsInOrganizationSubscription } from "./lib/organization";
+import { desktopAuthPlugins } from "./plugins/desktop-auth";
 import { invitationOnlyPlugin } from "./plugins/invitation-only";
 
 const getLocaleFromRequest = (request?: Request) => {
@@ -262,7 +264,16 @@ export const auth = betterAuth({
 				}
 			: {}),
 	},
+	rateLimit: {
+		customRules: {
+			"/device/code": { window: 60, max: 10 },
+			"/device": { window: 60, max: 20 },
+			"/device/approve": { window: 60, max: 10 },
+			"/device/deny": { window: 60, max: 10 },
+		},
+	},
 	plugins: [
+		...desktopAuthPlugins(appUrl, deleteExpiredDeviceCodes),
 		username(),
 		admin(),
 		passkey(),

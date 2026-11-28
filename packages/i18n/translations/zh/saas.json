@@ -1121,5 +1121,23 @@
 		"anonymousActionDescription": "",
 		"login": "登录",
 		"signup": "注册"
+	},
+	"desktopLogin": {
+		"title": "登录 CopyFast 桌面端",
+		"description": "确认你希望在桌面端使用的账号。",
+		"codeLabel": "配对码",
+		"codeHint": "请核对这里的配对码与桌面端显示的一致。",
+		"switchAccount": "换一个账号",
+		"approve": "允许桌面端登录",
+		"deny": "取消授权",
+		"working": "处理中…",
+		"error": "无法完成请求，可能已过期或已处理。请返回桌面端重新发起登录。",
+		"approvedTitle": "已确认授权",
+		"approvedDescription": "请返回 CopyFast 桌面端完成登录。如果已在桌面取消，请重新发起登录。",
+		"deniedTitle": "已取消授权",
+		"deniedDescription": "本次请求不会登录你的账号。",
+		"invalidTitle": "登录请求不可用",
+		"invalidDescription": "本次登录请求已过期或已处理，请从 CopyFast 桌面端重新发起。",
+		"securityHint": "仅确认你主动在 CopyFast 桌面端发起的请求。登录不会上传本地任务或消息。"
 	}
 }

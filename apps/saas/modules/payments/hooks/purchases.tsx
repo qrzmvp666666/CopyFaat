@@ -26,18 +26,16 @@ export const usePurchases = (organizationId?: string) => {
 				return new Date(right.expiresAt).getTime() - new Date(left.expiresAt).getTime();
 			})[0] ?? null;
 
-	const { activePlan, hasSubscription, hasPurchase } = createPurchasesHelper(
-		purchases,
-		entitlementGrants,
-	);
+	const purchasesHelper = createPurchasesHelper(purchases, entitlementGrants);
+	const activePlan = data ? data.activePlan : purchasesHelper.activePlan;
 
 	return {
 		purchases,
 		entitlementGrants,
 		activeEntitlementGrant,
 		activePlan,
-		hasSubscription,
-		hasPurchase,
+		hasSubscription: purchasesHelper.hasSubscription,
+		hasPurchase: purchasesHelper.hasPurchase,
 	};
 };
 

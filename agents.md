@@ -765,3 +765,9 @@ Avoid `"use client"` for:
 - Discord discovery lives under `apps/desktop/src/main/discovery`: the controller owns the overlay/session lifecycle, the utility process owns native calls, and the scanner persists only source/channel identity and optional category locators. Keep arbitrary native actions out of renderer IPC.
 - Prefer verified Discord IDs; label local fallback keys explicitly, preserve their server/category/channel locator metadata, and never persist snapshot refs as channel IDs. Custom collectors must return the configured source keys and honor fallback locators. Discovery does not collect or save message history.
 - Native runtime downloads are version/checksum pinned in `apps/desktop/build/native-runtime.mjs`; preserve required helpers and license notices when packaging. Test macOS and Windows separately. A successful build or ABI check is not a successful live Discord scan.
+
+### Desktop account login boundary
+
+- Desktop device login uses Better Auth `deviceAuthorization` plus `bearer` in `packages/auth/plugins/desktop-auth.ts`. Browser confirmation is `/device` (localized by the SaaS proxy), outside subscription/onboarding gates; approval requires an explicit user action and matching pairing code. Keep the `DeviceCode` schema/migration and Prisma client aligned.
+- `apps/desktop/src/main/account.ts` owns polling, session validation, cancellation and device-only sign-out. `account-storage.ts` encrypts credentials through Electron `safeStorage`; no plaintext fallback. Keep credentials and private device codes out of renderer IPC, public task state and logs. Account IPC accepts only the workspace main frame.
+- Configure the public SaaS origin via `COPYFAST_SAAS_URL` (runtime or desktop build) or `NEXT_PUBLIC_SAAS_URL`; production requires HTTPS. Missing account configuration must not prevent local collection. Login alone does not enable membership checks or upload/scope local task data.

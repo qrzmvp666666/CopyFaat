@@ -3,6 +3,20 @@ import { contextBridge, ipcRenderer } from "electron";
 import type { DesktopApi } from "../shared/contracts";
 
 const api: DesktopApi = {
+	accountState: () => ipcRenderer.invoke("account-state"),
+	accountLogin: () => ipcRenderer.invoke("account-login"),
+	accountCancel: () => ipcRenderer.invoke("account-cancel"),
+	accountReopen: () => ipcRenderer.invoke("account-reopen"),
+	accountRefresh: () => ipcRenderer.invoke("account-refresh"),
+	accountLogout: () => ipcRenderer.invoke("account-logout"),
+	onAccountState: (callback) => {
+		const listener = (
+			_event: Electron.IpcRendererEvent,
+			state: Parameters<typeof callback>[0],
+		) => callback(state);
+		ipcRenderer.on("account-state", listener);
+		return () => ipcRenderer.removeListener("account-state", listener);
+	},
 	discoverDiscordChannels: () => ipcRenderer.invoke("discover-discord-channels"),
 	cancelDiscovery: () => ipcRenderer.invoke("cancel-discovery"),
 	resolveDiscoveryExit: (continueScanning, selectedChannelIds) =>

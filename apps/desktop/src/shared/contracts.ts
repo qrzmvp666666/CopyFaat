@@ -274,7 +274,35 @@ export interface TaskActivityState {
 	channel?: TaskChannelProgress;
 	highlightBounds?: DiscoveryRect;
 }
+export interface AccountUser {
+	id: string;
+	name: string;
+	email: string;
+	image?: string | null;
+}
+export interface AccountEntitlement {
+	status: "available" | "unavailable";
+	planId?: string | null;
+	planStatus?: string;
+	expiresAt?: string | null;
+}
+export interface AccountState {
+	status: "loading" | "starting" | "pending" | "signed-in" | "signed-out";
+	user?: AccountUser;
+	entitlement?: AccountEntitlement;
+	userCode?: string;
+	expiresAt?: string;
+	offline?: boolean;
+	message?: string;
+}
 export interface DesktopApi {
+	accountState(): Promise<AccountState>;
+	accountLogin(): Promise<AccountState>;
+	accountCancel(): Promise<AccountState>;
+	accountReopen(): Promise<AccountState>;
+	accountRefresh(): Promise<AccountState>;
+	accountLogout(): Promise<AccountState>;
+	onAccountState(callback: (state: AccountState) => void): () => void;
 	discoverDiscordChannels(): Promise<DiscoveryResult | null>;
 	cancelDiscovery(): Promise<void>;
 	resolveDiscoveryExit(continueScanning: boolean, selectedChannelIds?: string[]): Promise<void>;

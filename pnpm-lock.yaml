@@ -447,9 +447,6 @@ importers:
       '@hookform/resolvers':
         specifier: 'catalog:'
         version: 5.2.2(react-hook-form@7.72.0(react@19.2.4))
-      '@next/third-parties':
-        specifier: 'catalog:'
-        version: 16.2.1(next@16.2.1(@opentelemetry/api@1.9.0)(@playwright/test@1.58.2)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4)
       '@repo/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

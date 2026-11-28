@@ -23,6 +23,11 @@ await build({
 });
 await build({
 	entryPoints: ["src/main/main.ts"],
+	define: {
+		"process.env.COPYFAST_BUILD_SAAS_URL": JSON.stringify(
+			process.env.COPYFAST_SAAS_URL ?? process.env.NEXT_PUBLIC_SAAS_URL ?? "",
+		),
+	},
 	bundle: true,
 	platform: "node",
 	format: "cjs",

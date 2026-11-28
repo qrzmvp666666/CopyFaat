@@ -16,7 +16,8 @@ import { useEffect, useState } from "react";
 
 import discordIcon from "../../../assets/discord-monochrome.svg";
 import appIcon from "../../../assets/icon.png";
-import type { PublicState, RuntimeInfo } from "../../shared/contracts";
+import type { AccountState, PublicState, RuntimeInfo } from "../../shared/contracts";
+import { AccountAvatar, AccountPanel, MembershipPanel } from "./AccountPanel";
 import { ChannelWorkspace } from "./ChannelWorkspace";
 import { Connections } from "./Connections";
 import { TaskDetails } from "./TaskDetails";
@@ -53,9 +54,31 @@ export function App() {
 		);
 	}
 	const [accountPanel, setAccountPanel] = useState<"profile" | "membership" | null>(null);
+	const [account, setAccount] = useState<AccountState>({ status: "loading" });
 	useEffect(() => {
 		void window.copyfast.state().then(setState);
 		return window.copyfast.onState(setState);
+	}, []);
+	useEffect(() => {
+		if (account.status !== "signed-in") return;
+		const timer = window.setInterval(() => {
+			void window.copyfast.accountRefresh().then(setAccount);
+		}, 5 * 60 * 1000);
+		return () => window.clearInterval(timer);
+	}, [account.status]);
+	useEffect(() => {
+		let changed = false;
+		const unsubscribe = window.copyfast.onAccountState((next) => {
+			changed = true;
+			setAccount(next);
+		});
+		void window.copyfast
+			.accountState()
+			.then((next) => {
+				if (!changed) setAccount(next);
+			})
+			.catch(() => setAccount({ status: "signed-out" }));
+		return unsubscribe;
 	}, []);
 	useEffect(
 		() =>
@@ -172,16 +195,25 @@ export function App() {
 				<span className="traffic" aria-hidden="true" />
 				<div className="header-actions">
 					<button
-						className="header-action header-icon-action"
+						className={`header-action header-icon-action${account.status === "signed-in" ? " header-account-signed-in" : ""}`}
 						aria-label="个人中心"
 						aria-expanded={accountPanel === "profile"}
 						aria-haspopup="dialog"
-						title="个人中心"
+						title={account.status === "signed-in" ? account.user?.name || account.user?.email : "个人中心"}
 						onClick={() =>
 							setAccountPanel(accountPanel === "profile" ? null : "profile")
 						}
 					>
-						<UserRound size={16} />
+						{account.status === "signed-in" && account.user ? (
+							<>
+								<AccountAvatar user={account.user} size={24} />
+								<span className="header-account-name">
+									{account.user.name || account.user.email}
+								</span>
+							</>
+						) : (
+							<UserRound size={16} />
+						)}
 					</button>
 					<button
 						className="header-action header-icon-action membership-action"
@@ -209,11 +241,15 @@ export function App() {
 									<X size={14} />
 								</button>
 							</div>
-							<p>
-								{accountPanel === "profile"
-									? "账户资料与设置将在账户服务接入后开放。"
-									: "会员方案与专属权益将在后端接入后开放。"}
-							</p>
+							{accountPanel === "profile" ? (
+								<AccountPanel account={account} onAccountChange={setAccount} />
+							) : (
+								<MembershipPanel
+									account={account}
+									onLogin={() => setAccountPanel("profile")}
+									onRefresh={() => void window.copyfast.accountRefresh().then(setAccount)}
+								/>
+							)}
 						</div>
 					)}
 				</div>

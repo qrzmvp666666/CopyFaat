@@ -2,9 +2,11 @@ import { access, readdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 
-import { app, BrowserWindow, ipcMain, shell, systemPreferences } from "electron";
+import { app, BrowserWindow, ipcMain, shell, safeStorage, systemPreferences } from "electron";
 
 import type { AppState, TaskInput } from "../shared/contracts";
+import { accountOrigin, createAccountService } from "./account";
+import { createAccountStorage } from "./account-storage";
 import { runCollector } from "./collector";
 import { finishUnreadChannels } from "./collector";
 import { deliverMessage } from "./delivery";
@@ -14,6 +16,8 @@ import { createStore } from "./store";
 import { createTaskActivityOverlay } from "./task-activity-overlay";
 
 app.setName("CopyFast");
+
+let account: ReturnType<typeof createAccountService> | undefined;
 
 let discovery: ReturnType<typeof registerDiscovery> | undefined;
 let taskActivity: ReturnType<typeof createTaskActivityOverlay> | undefined;
@@ -138,12 +142,31 @@ function createWindows() {
 	});
 	void workspace.loadURL(rendererUrl("/"));
 	workspace.once("ready-to-show", () => workspace?.show());
+	workspace.on("focus", () => void account?.refresh());
 	workspace.on("closed", () => {
 		workspace = undefined;
 	});
 }
 
 function registerIpc() {
+	const accountActions = {
+		"account-state": () => account!.state(),
+		"account-login": () => account!.login(),
+		"account-cancel": () => account!.cancel(),
+		"account-reopen": () => account!.reopen(),
+		"account-refresh": () => account!.refresh(),
+		"account-logout": () => account!.logout(),
+	};
+	for (const [channel, action] of Object.entries(accountActions)) {
+		ipcMain.handle(channel, (event) => {
+			if (
+				event.sender !== workspace?.webContents ||
+				event.senderFrame !== workspace.webContents.mainFrame
+			)
+				throw new Error("Invalid account IPC sender");
+			return action();
+		});
+	}
 	discovery = registerDiscovery(
 		() => workspace,
 		rendererUrl,
@@ -210,6 +233,30 @@ function registerIpc() {
 
 void app.whenReady().then(async () => {
 	app.dock?.setIcon(appIconPath);
+	const configuredOrigin =
+		process.env.COPYFAST_SAAS_URL ??
+		process.env.NEXT_PUBLIC_SAAS_URL ??
+		process.env.COPYFAST_BUILD_SAAS_URL ??
+		(isDev() ? "http://signalfast.localhost:4100" : "");
+	let origin = "";
+	try {
+		if (configuredOrigin) origin = accountOrigin(configuredOrigin, isDev());
+	} catch {
+		/* Show configuration errors in the account panel without interrupting local tasks. */
+	}
+	const storage = createAccountStorage(
+		join(app.getPath("userData"), "account-session.enc"),
+		safeStorage,
+	);
+	account = createAccountService({
+		origin,
+		userAgent: `CopyFast Desktop/${app.getVersion()} (${process.platform})`,
+		...storage,
+		verifyStorage: () => storage.verify(),
+		open: (url) => shell.openExternal(url),
+		publish: (state) => workspace?.webContents.send("account-state", state),
+	});
+	void account.initialize();
 	taskActivity = createTaskActivityOverlay(rendererUrl);
 	store = await createStore(join(app.getPath("userData"), "copyfast-state.json"), sendState);
 	engine = createEngine(store, {
@@ -233,6 +280,7 @@ void app.whenReady().then(async () => {
 	app.on("activate", () => workspace?.show());
 });
 app.on("before-quit", () => {
+	account?.dispose();
 	discovery?.cancel();
 	taskActivity?.close();
 	void engine?.stop();

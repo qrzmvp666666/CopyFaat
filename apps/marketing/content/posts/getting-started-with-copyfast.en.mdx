@@ -40,3 +40,11 @@ During collection, CopyFast highlights the current visible Discord channel and s
 While a task is running, its status card updates the countdown every second and shows the scheduled next poll time. During collection it shows the active round; pausing stops the countdown, and retries show their own scheduled time.
 
 For actionable Discord media nodes, the desktop collector attempts to obtain the original attachment link, downloads the file to a local cache, and uploads it with the message through a multipart Webhook. Confirmed uploads clear the cache; failed, rate-limited, or uncertain uploads retain it. The current per-message limit is 10 files and 20 MiB total. Missing originals stop the message with an error. Automatic link extraction, download, and local multipart upload have been verified with a real macOS image; live video and Windows collection still require separate verification.
+
+## Signing in to the desktop app
+
+Open the personal center in the top-right corner of CopyFast Desktop and choose browser sign-in. Sign in to CopyFast in your browser, compare the pairing code with the desktop app, and explicitly allow desktop sign-in. The desktop app then displays your account name and email automatically.
+
+Choose “Use another account” if your browser is signed in to a different account. Requests expire after five minutes and can be canceled from the desktop app. Closing the personal center keeps the request running.
+
+Your login is stored securely and restored after restarting the app. Signing out of the desktop app preserves your browser session. Account login does not upload local tasks or collected messages; membership integration will be provided separately.

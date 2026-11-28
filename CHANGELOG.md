@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- feat: Add browser-confirmed desktop account login with pairing codes, independent device sessions, encrypted credential persistence, restart recovery, cancellation and desktop-only logout. Add localized SaaS approval pages; defer membership integration.
+
+- feat: Switch marketing analytics to the CopyFast development Talivia website and track `View Price` after the pricing section becomes visible. Keep checkout events scoped to the existing SaaS payment flow.
+
 - feat: Preview collected images as thumbnails in desktop message lists and details, with a full-size image dialog and clear unavailable-image states.
 
 - feat: Obtain original Discord attachment links without a source Bot, cache files by source message, upload real files through multipart Webhooks, and preserve failed uploads. Verify live macOS image extraction; keep video and Windows live verification explicitly pending.
